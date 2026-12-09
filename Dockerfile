@@ -1,5 +1,7 @@
 # Use an official Ansible image as a parent image
-FROM --platform=linux/amd64 serversideup/ansible:latest
+# Pinned to Ansible 12 (ansible-core 2.19), the last release that supports Python 3.8 on the servers (RHEL 7).
+# ansible-core 2.20+ requires Python 3.9 there: do not bump while a server only has Python 3.8.
+FROM --platform=linux/amd64 serversideup/ansible:12.3-debian-python3.12
 
 # Install dependencies
 RUN apt-get update && \
