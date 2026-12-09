@@ -23,6 +23,7 @@ These playbooks automate tasks such as:
 ## Requirements
 
 - Ansible >= 2.10
+- Servers: Python 3.8 or newer. The Docker image is pinned to Ansible 12 (ansible-core 2.19) for that; newer releases require Python 3.9.
 - On-premise servers (`mi-*`): `sshd` must accept public-key logins for the user in `SERVER_USERNAME`, who needs passwordless `sudo` (`ssm-user` is used when the variable is empty). Ansible reaches them over SSH inside a single SSM session (see `scripts/ssm-ssh-proxy.py`); EC2 instances keep the `aws_ssm` connection.
 
 ## 🚀 Usage
