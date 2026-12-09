@@ -1,4 +1,5 @@
 *
 !/inventory/
 !/playbooks/
+!/scripts/
 !./ansible.cfg

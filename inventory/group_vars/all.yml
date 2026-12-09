@@ -1,4 +1,6 @@
-ansible_connection: amazon.aws.aws_ssm
+# Serveurs on-premise (mi-*) : SSH dans une seule session SSM par exécution, car chaque session
+# y est facturée et aws_ssm en ouvre une par tâche (réglages SSH dans ssm.ini). EC2 reste sur aws_ssm.
+ansible_connection: "{{ 'ssh' if (ansible_aws_ssm_instance_id | default('')).startswith('mi-') else 'amazon.aws.aws_ssm' }}"
 ansible_aws_ssm_s3_addressing_style: virtual
 ansible_aws_ssm_timeout: 600
 ansible_python_interpreter: /usr/bin/python3
