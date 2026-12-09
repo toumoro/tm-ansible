@@ -23,7 +23,7 @@ These playbooks automate tasks such as:
 ## Requirements
 
 - Ansible >= 2.10
-- On-premise servers (`mi-*`): `sshd` must accept public-key logins for `ssm-user`. Ansible reaches them over SSH inside a single SSM session (see `scripts/ssm-ssh-proxy.py`); EC2 instances keep the `aws_ssm` connection.
+- On-premise servers (`mi-*`): `sshd` must accept public-key logins for the user in `SERVER_USERNAME`, who needs passwordless `sudo` (`ssm-user` is used when the variable is empty). Ansible reaches them over SSH inside a single SSM session (see `scripts/ssm-ssh-proxy.py`); EC2 instances keep the `aws_ssm` connection.
 
 ## 🚀 Usage
 
