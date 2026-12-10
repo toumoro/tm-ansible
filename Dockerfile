@@ -1,7 +1,10 @@
 # Use an official Ansible image as a parent image
-# Pinned to Ansible 12 (ansible-core 2.19), the last release that supports Python 3.8 on the servers (RHEL 7).
-# ansible-core 2.20+ requires Python 3.9 there: do not bump while a server only has Python 3.8.
-FROM --platform=linux/amd64 serversideup/ansible:12.3-debian-python3.12
+# ANSIBLE_TAG is the serversideup/ansible tag to build from. The Docker workflow publishes two variants:
+# - `latest`: this default.
+# - `python38`: Ansible 12 (ansible-core 2.19), the last release that supports Python 3.8 on the servers (RHEL 7).
+# ansible-core 2.20+ requires Python 3.9 on the servers.
+ARG ANSIBLE_TAG=12.3-debian-python3.12
+FROM --platform=linux/amd64 serversideup/ansible:${ANSIBLE_TAG}
 
 # Install dependencies
 RUN apt-get update && \

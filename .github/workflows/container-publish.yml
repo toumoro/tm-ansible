@@ -26,6 +26,18 @@ jobs:
   build:
     if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          # Default image: the Ansible version set in the Dockerfile.
+          - tag: latest
+            suffix: ""
+            build-args: ""
+          # For servers limited to Python 3.8: Ansible 12 (ansible-core 2.19).
+          # tm-workflows selects it with the GitHub variable TM_ANSIBLE_IMAGE_TAG=python38.
+          - tag: python38
+            suffix: -python38
+            build-args: ANSIBLE_TAG=12.3-debian-python3.12
     permissions:
       contents: read
       packages: write
@@ -84,8 +96,8 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=${{ env.LATEST_TAG }}
-            type=raw,value=latest
+            type=raw,value=${{ env.LATEST_TAG }}${{ matrix.suffix }}
+            type=raw,value=${{ matrix.tag }}
 
       # Login against a Docker registry except on PR
       # https://github.com/docker/login-action
@@ -104,11 +116,12 @@ jobs:
         # uses: docker/build-push-action@0565240e2d4ab88bba5387d719585280857ece09 # v5.0.0
         with:
           context: .
+          build-args: ${{ matrix.build-args }}
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.tag }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.tag }}
           platforms: linux/amd64,linux/arm64
 
       # Sign the resulting Docker image digest except on PRs.
@@ -134,7 +147,7 @@ jobs:
         with:
           command: cves
           organization: toumoro
-          image: ghcr.io/${{ github.repository }}:${{ env.LATEST_TAG }}
+          image: ghcr.io/${{ github.repository }}:${{ env.LATEST_TAG }}${{ matrix.suffix }}
           ignore-unchanged: true
           write-comment: true
           only-severities: critical,high,medium
