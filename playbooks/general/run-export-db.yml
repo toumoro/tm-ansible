@@ -81,17 +81,18 @@
 - name: Copy dump from remote through the S3 transfer bucket
   when: ansible_connection == 'ssh'
   vars:
-    dump_s3_transfer:
-      - "{{ ansible_playbook_python }}"
-      - "{{ playbook_dir }}/../scripts/s3-dump-transfer.py"
+    dump_s3_transfer: "{{ playbook_dir }}/../scripts/s3-dump-transfer.py"
     dump_s3_object:
       - "{{ ansible_aws_ssm_bucket_name }}"
       - "db-export/{{ ansible_aws_ssm_instance_id }}/latest.sql.gz"
+  # Tâches locales en « script » et non « command » : un module utiliserait l'interpréteur
+  # Python du serveur (ansible_python_interpreter, passé en -e), absent du runner.
   block:
     - name: Presign dump upload URL
       delegate_to: localhost
-      ansible.builtin.command:
-        argv: "{{ dump_s3_transfer + ['presign'] + dump_s3_object }}"
+      ansible.builtin.script:
+        cmd: "{{ ([dump_s3_transfer, 'presign'] + dump_s3_object) | join(' ') }}"
+        executable: "{{ ansible_playbook_python }}"
       register: dump_upload_url
       changed_when: false
       no_log: true # l'URL présignée donne un accès en écriture au bucket
@@ -105,7 +106,7 @@
           - --fail
           - --upload-file
           - /tmp/dump/latest.sql.gz
-          - "{{ dump_upload_url.stdout }}"
+          - "{{ dump_upload_url.stdout | trim }}"
       register: dump_upload
       failed_when: false
       no_log: true
@@ -119,14 +120,16 @@
 
     - name: Download dump from S3
       delegate_to: localhost
-      ansible.builtin.command:
-        argv: "{{ dump_s3_transfer + ['download'] + dump_s3_object + [playbook_dir ~ '/../../dump/latest.sql.gz'] }}"
+      ansible.builtin.script:
+        cmd: "{{ ([dump_s3_transfer, 'download'] + dump_s3_object + [playbook_dir ~ '/../../dump/latest.sql.gz']) | join(' ') }}"
+        executable: "{{ ansible_playbook_python }}"
 
   always:
     - name: Delete dump from S3
       delegate_to: localhost
-      ansible.builtin.command:
-        argv: "{{ dump_s3_transfer + ['delete'] + dump_s3_object }}"
+      ansible.builtin.script:
+        cmd: "{{ ([dump_s3_transfer, 'delete'] + dump_s3_object) | join(' ') }}"
+        executable: "{{ ansible_playbook_python }}"
 
 #- name: Cleanup dump
 #  file:
