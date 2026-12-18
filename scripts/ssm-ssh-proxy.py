@@ -42,7 +42,9 @@ command_id = ssm.send_command(
     },
 )["Command"]["CommandId"]
 
-# send_command est asynchrone : attendre que la clé soit en place avant d'ouvrir la session.
+# send_command est asynchrone : attendre que le serveur ait reçu la commande. InProgress ne garantit
+# pas que la clé est déjà en place, et l'agent ne signale le début de l'exécution qu'à la fin de la
+# commande : ansible_ssh_retries (inventory/ssm.ini) couvre ce cas.
 for _ in range(30):
     time.sleep(1)
     try:
